@@ -1,0 +1,36 @@
+Model,Fold,Macro-F1,Accuracy
+Colour + Logistic Regression,1,0.3261,0.4308
+Colour + Logistic Regression,2,0.3159,0.4279
+Colour + Logistic Regression,3,0.3234,0.4259
+Colour + Logistic Regression,4,0.3211,0.4306
+Colour + Logistic Regression,5,0.3243,0.4186
+Colour + Random Forest,1,0.3538,0.6329
+Colour + Random Forest,2,0.345,0.6232
+Colour + Random Forest,3,0.3537,0.6258
+Colour + Random Forest,4,0.3606,0.6357
+Colour + Random Forest,5,0.3547,0.6301
+CNN + Logistic Regression,1,0.6124,0.7278
+CNN + Logistic Regression,2,0.6054,0.7287
+CNN + Logistic Regression,3,0.6056,0.7248
+CNN + Logistic Regression,4,0.6018,0.7198
+CNN + Logistic Regression,5,0.6312,0.7403
+CNN + KNN,1,0.4772,0.6948
+CNN + KNN,2,0.4715,0.7027
+CNN + KNN,3,0.4759,0.6994
+CNN + KNN,4,0.4542,0.6927
+CNN + KNN,5,0.5029,0.7152
+CNN + SVM (RBF),1,0.6014,0.7518
+CNN + SVM (RBF),2,0.6114,0.7669
+CNN + SVM (RBF),3,0.6165,0.7628
+CNN + SVM (RBF),4,0.6012,0.7499
+CNN + SVM (RBF),5,0.6351,0.7759
+CNN + Random Forest,1,0.4674,0.7097
+CNN + Random Forest,2,0.4623,0.7109
+CNN + Random Forest,3,0.4652,0.7105
+CNN + Random Forest,4,0.458,0.7073
+CNN + Random Forest,5,0.4911,0.721
+CNN + XGBoost,1,0.6275,0.7675
+CNN + XGBoost,2,0.6126,0.7637
+CNN + XGBoost,3,0.611,0.7555
+CNN + XGBoost,4,0.5989,0.7458
+CNN + XGBoost,5,0.6318,0.7718

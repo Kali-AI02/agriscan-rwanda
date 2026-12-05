@@ -1,0 +1,147 @@
+{
+ "models": [
+  {
+   "Model": "CNN + XGBoost",
+   "Features": "EfficientNet-B0 (1280)",
+   "Best hyper-parameters": "max_depth=4, min_child_weight=1",
+   "CV macro-F1": 0.6163,
+   "Test accuracy": 0.7537,
+   "Test balanced accuracy": 0.6101,
+   "Test macro-F1": 0.6044,
+   "Test ROC-AUC (macro OvR)": 0.9056
+  },
+  {
+   "Model": "CNN + SVM (RBF)",
+   "Features": "EfficientNet-B0 (1280)",
+   "Best hyper-parameters": "C=5",
+   "CV macro-F1": 0.6131,
+   "Test accuracy": 0.768,
+   "Test balanced accuracy": 0.5764,
+   "Test macro-F1": 0.6042,
+   "Test ROC-AUC (macro OvR)": 0.9163
+  },
+  {
+   "Model": "CNN + Logistic Regression",
+   "Features": "EfficientNet-B0 (1280)",
+   "Best hyper-parameters": "C=0.001",
+   "CV macro-F1": 0.6113,
+   "Test accuracy": 0.7245,
+   "Test balanced accuracy": 0.6495,
+   "Test macro-F1": 0.6026,
+   "Test ROC-AUC (macro OvR)": 0.9065
+  },
+  {
+   "Model": "CNN + KNN",
+   "Features": "EfficientNet-B0 (1280)",
+   "Best hyper-parameters": "n_neighbors=5, weights=uniform",
+   "CV macro-F1": 0.4763,
+   "Test accuracy": 0.7058,
+   "Test balanced accuracy": 0.4566,
+   "Test macro-F1": 0.4832,
+   "Test ROC-AUC (macro OvR)": 0.8004
+  },
+  {
+   "Model": "CNN + Random Forest",
+   "Features": "EfficientNet-B0 (1280)",
+   "Best hyper-parameters": "max_depth=25, min_samples_leaf=3",
+   "CV macro-F1": 0.4688,
+   "Test accuracy": 0.711,
+   "Test balanced accuracy": 0.4306,
+   "Test macro-F1": 0.4683,
+   "Test ROC-AUC (macro OvR)": 0.8895
+  },
+  {
+   "Model": "Colour + Random Forest",
+   "Features": "Colour (54)",
+   "Best hyper-parameters": "max_depth=20, min_samples_leaf=5",
+   "CV macro-F1": 0.3535,
+   "Test accuracy": 0.622,
+   "Test balanced accuracy": 0.3377,
+   "Test macro-F1": 0.3453,
+   "Test ROC-AUC (macro OvR)": 0.7483
+  },
+  {
+   "Model": "Colour + Logistic Regression",
+   "Features": "Colour (54)",
+   "Best hyper-parameters": "C=1",
+   "CV macro-F1": 0.3222,
+   "Test accuracy": 0.4192,
+   "Test balanced accuracy": 0.364,
+   "Test macro-F1": 0.3149,
+   "Test ROC-AUC (macro OvR)": 0.6934
+  }
+ ],
+ "best": "CNN + XGBoost",
+ "best_cv_sd": 0.013324901500574025,
+ "best_perclass": [
+  {
+   "Model": "CNN + XGBoost",
+   "Class": "CBB",
+   "Precision": 0.4375,
+   "Recall": 0.4516,
+   "F1": 0.4444
+  },
+  {
+   "Model": "CNN + XGBoost",
+   "Class": "CBSD",
+   "Precision": 0.5497,
+   "Recall": 0.5434,
+   "F1": 0.5465
+  },
+  {
+   "Model": "CNN + XGBoost",
+   "Class": "CGM",
+   "Precision": 0.6052,
+   "Recall": 0.5912,
+   "F1": 0.5981
+  },
+  {
+   "Model": "CNN + XGBoost",
+   "Class": "CMD",
+   "Precision": 0.9011,
+   "Recall": 0.8754,
+   "F1": 0.888
+  },
+  {
+   "Model": "CNN + XGBoost",
+   "Class": "Healthy",
+   "Precision": 0.5067,
+   "Recall": 0.5891,
+   "F1": 0.5448
+  }
+ ],
+ "classes": [
+  {
+   "code": "CBB",
+   "Disease": "Cassava Bacterial Blight",
+   "Images": 1087,
+   "Share (%)": 5.1
+  },
+  {
+   "code": "CBSD",
+   "Disease": "Cassava Brown Streak Disease",
+   "Images": 2189,
+   "Share (%)": 10.2
+  },
+  {
+   "code": "CGM",
+   "Disease": "Cassava Green Mottle",
+   "Images": 2386,
+   "Share (%)": 11.2
+  },
+  {
+   "code": "CMD",
+   "Disease": "Cassava Mosaic Disease",
+   "Images": 13158,
+   "Share (%)": 61.5
+  },
+  {
+   "code": "Healthy",
+   "Disease": "Healthy",
+   "Images": 2577,
+   "Share (%)": 12.0
+  }
+ ],
+ "cnn": null,
+ "app_url": null
+}

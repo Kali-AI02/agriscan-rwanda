@@ -1,0 +1,8 @@
+# Extra packages for the full pipeline, report and Kaggle CLI (not needed by the web app)
+-r requirements.txt
+seaborn
+tqdm
+shap
+python-docx
+pymupdf
+kaggle

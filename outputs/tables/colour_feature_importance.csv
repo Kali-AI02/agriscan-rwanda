@@ -1,0 +1,55 @@
+Feature,Importance
+Saturation bin 16/16,0.04
+Hue 45-68 deg,0.0306
+Hue 68-90 deg,0.0241
+Hue 90-112 deg,0.0233
+Saturation bin 15/16,0.022
+Std B,0.0219
+Hue 338-360 deg,0.0218
+Hue 112-135 deg,0.0218
+Brightness bin 16/16,0.0215
+Saturation bin 1/16,0.0212
+Std R,0.0203
+Brightness bin 14/16,0.0202
+Brightness bin 15/16,0.0202
+Hue 22-45 deg,0.0198
+Mean B,0.0197
+Hue 315-338 deg,0.0191
+Brightness bin 13/16,0.019
+Hue 158-180 deg,0.0187
+Brightness bin 11/16,0.0187
+Brightness bin 12/16,0.0186
+Hue 135-158 deg,0.0185
+Hue 0-22 deg,0.0184
+Saturation bin 14/16,0.0182
+Brightness bin 9/16,0.0178
+Brightness bin 10/16,0.0177
+Std G,0.0176
+Brightness bin 8/16,0.0175
+Saturation bin 11/16,0.0173
+Saturation bin 13/16,0.017
+Brightness bin 6/16,0.017
+Saturation bin 6/16,0.0169
+Mean R,0.0169
+Brightness bin 7/16,0.0166
+Hue 180-202 deg,0.0165
+Hue 292-315 deg,0.0165
+Saturation bin 12/16,0.0165
+Saturation bin 5/16,0.0165
+Brightness bin 5/16,0.0164
+Saturation bin 7/16,0.0163
+Saturation bin 8/16,0.0162
+Saturation bin 2/16,0.0162
+Saturation bin 9/16,0.016
+Mean G,0.0158
+Saturation bin 10/16,0.0158
+Saturation bin 3/16,0.0158
+Brightness bin 1/16,0.0156
+Hue 202-225 deg,0.0154
+Saturation bin 4/16,0.0154
+Brightness bin 4/16,0.0151
+Hue 270-292 deg,0.015
+Brightness bin 2/16,0.015
+Brightness bin 3/16,0.0149
+Hue 248-270 deg,0.0148
+Hue 225-248 deg,0.0143

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+outputs/features/
+outputs/cache/
+# Large models the web app does not use (over GitHub's 100 MB limit or not needed)
+models/CNN__Random_Forest.joblib
+models/Colour__Random_Forest.joblib
+models/CNN__KNN.joblib
+models/CNN__SVM_RBF.joblib
+presentation/node_modules/
+presentation/*.png
+kaggle.json
+~$*
+outputs/*.txt

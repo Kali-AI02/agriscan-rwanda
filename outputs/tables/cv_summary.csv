@@ -1,0 +1,10 @@
+,Macro-F1,Macro-F1,Accuracy,Accuracy
+,mean,std,mean,std
+Model,,,,
+CNN + KNN,0.4763,0.0175,0.701,0.0089
+CNN + Logistic Regression,0.6113,0.0118,0.7283,0.0076
+CNN + Random Forest,0.4688,0.013,0.7119,0.0053
+CNN + SVM (RBF),0.6131,0.0139,0.7615,0.0108
+CNN + XGBoost,0.6164,0.0133,0.7609,0.0103
+Colour + Logistic Regression,0.3222,0.0039,0.4268,0.005
+Colour + Random Forest,0.3536,0.0056,0.6295,0.0051

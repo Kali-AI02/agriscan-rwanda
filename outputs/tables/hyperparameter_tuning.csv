@@ -1,0 +1,33 @@
+Model,Hyper-parameters,CV macro-F1 (mean),CV macro-F1 (sd),CV accuracy (mean),Selected
+Colour + Logistic Regression,C=0.1,0.3203,0.0042,0.4236,False
+Colour + Logistic Regression,C=1,0.3222,0.0035,0.4268,True
+Colour + Logistic Regression,C=10,0.3212,0.0028,0.4267,False
+Colour + Random Forest,"max_depth=None, min_samples_leaf=1",0.2146,0.0049,0.6273,False
+Colour + Random Forest,"max_depth=None, min_samples_leaf=5",0.3463,0.0074,0.629,False
+Colour + Random Forest,"max_depth=20, min_samples_leaf=1",0.2238,0.0026,0.6294,False
+Colour + Random Forest,"max_depth=20, min_samples_leaf=5",0.3535,0.005,0.6295,True
+CNN + Logistic Regression,C=0.0001,0.5825,0.0092,0.6983,False
+CNN + Logistic Regression,C=0.0003,0.6012,0.0087,0.7166,False
+CNN + Logistic Regression,C=0.001,0.6113,0.0105,0.7283,True
+CNN + Logistic Regression,C=0.01,0.5876,0.0077,0.7181,False
+CNN + KNN,"n_neighbors=1, weights=uniform",0.4372,0.0045,0.651,False
+CNN + KNN,"n_neighbors=1, weights=distance",0.4372,0.0045,0.651,False
+CNN + KNN,"n_neighbors=3, weights=uniform",0.4604,0.0065,0.6813,False
+CNN + KNN,"n_neighbors=3, weights=distance",0.4549,0.009,0.686,False
+CNN + KNN,"n_neighbors=5, weights=uniform",0.4763,0.0156,0.7009,True
+CNN + KNN,"n_neighbors=5, weights=distance",0.4738,0.0198,0.7038,False
+CNN + KNN,"n_neighbors=15, weights=uniform",0.4683,0.0098,0.7091,False
+CNN + KNN,"n_neighbors=15, weights=distance",0.4612,0.0105,0.7081,False
+CNN + KNN,"n_neighbors=31, weights=uniform",0.4456,0.0201,0.7032,False
+CNN + KNN,"n_neighbors=31, weights=distance",0.4438,0.0198,0.703,False
+CNN + SVM (RBF),C=1,0.6083,0.0143,0.7385,False
+CNN + SVM (RBF),C=5,0.6131,0.0125,0.7615,True
+CNN + SVM (RBF),C=10,0.6108,0.0135,0.7652,False
+CNN + Random Forest,"max_depth=None, min_samples_leaf=1",0.3492,0.0139,0.6664,False
+CNN + Random Forest,"max_depth=None, min_samples_leaf=3",0.467,0.0115,0.7116,False
+CNN + Random Forest,"max_depth=25, min_samples_leaf=1",0.3487,0.0126,0.6659,False
+CNN + Random Forest,"max_depth=25, min_samples_leaf=3",0.4688,0.0116,0.7119,True
+CNN + XGBoost,"max_depth=4, min_child_weight=1",0.6163,0.0119,0.7609,True
+CNN + XGBoost,"max_depth=4, min_child_weight=5",0.6144,0.0074,0.759,False
+CNN + XGBoost,"max_depth=6, min_child_weight=1",0.6082,0.0045,0.7719,False
+CNN + XGBoost,"max_depth=6, min_child_weight=5",0.6105,0.008,0.7719,False

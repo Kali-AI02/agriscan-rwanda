@@ -1,0 +1,14 @@
+# Web app (Streamlit Community Cloud: choose Python 3.11 in Advanced settings).
+# CPU-only PyTorch wheels for Linux x86_64 / Python 3.11. For local Windows installs use:
+#   pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
+torchvision @ https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.2%2Bcpu-py3-none-manylinux_2_28_x86_64.whl ; sys_platform == "linux"
+scikit-learn==1.9.1
+xgboost==3.2.0
+numpy==2.4.6
+pandas==3.1.2
+plotly==7.2.0
+streamlit==1.68.0
+pillow
+joblib
+matplotlib

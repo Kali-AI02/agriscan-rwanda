@@ -1,0 +1,13 @@
+Characteristic,Value
+Source,Kaggle - Cassava Leaf Disease Classification (Makerere AI Lab)
+Collection,"Farmer smartphone photos, Uganda; labelled by NaCRRI experts"
+Number of images,"21,397"
+Number of classes,5 (4 diseases + healthy)
+Image format,"JPEG, RGB"
+Image resolution,800x600 (21397)
+Missing labels,0
+Corrupt files,0
+Exact duplicate files,0
+Largest class,"CMD (13,158)"
+Smallest class,"CBB (1,087)"
+Imbalance ratio (largest/smallest),12.1 : 1

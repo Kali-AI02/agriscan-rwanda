@@ -1,0 +1,14 @@
+{
+  "best_model": "CNN + XGBoost",
+  "test_metrics": {
+    "Model": "CNN + XGBoost",
+    "Features": "EfficientNet-B0 (1280)",
+    "Best hyper-parameters": "max_depth=4, min_child_weight=1",
+    "CV macro-F1": 0.6163,
+    "Test accuracy": 0.7537,
+    "Test balanced accuracy": 0.6101,
+    "Test macro-F1": 0.6044,
+    "Test ROC-AUC (macro OvR)": 0.9056,
+    "Tuning time (min)": 21.9503
+  }
+}
