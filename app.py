@@ -68,6 +68,19 @@ def load_backbone():
 
 
 @st.cache_resource
+def load_ood():
+    p = MOD / "ood_detector.joblib"
+    return joblib.load(p) if p.exists() else None
+
+
+def ood_score(feats, det):
+    """Cosine distance to the k-th nearest training image (deep k-NN OOD detector)."""
+    f = feats / np.linalg.norm(feats, axis=1, keepdims=True)
+    sims = f @ det["bank"].T.astype(np.float32)
+    return float(1 - np.sort(sims, 1)[0, -det["k"]])
+
+
+@st.cache_resource
 def load_classical():
     p = MOD / "best_classical_model.joblib"
     return joblib.load(p) if p.exists() else None
@@ -212,13 +225,27 @@ elif page == "🔍 Diagnose a leaf":
             ex = examples[names.index(pick) - 1]
     if up or ex:
         img = Image.open(up or ex).convert("RGB")
+        with torch.no_grad():
+            f = load_backbone()(tf_feat(img).unsqueeze(0)).numpy()
+        det = load_ood()
+        if det is not None:
+            s = ood_score(f, det)
+            if s > det["threshold"]:
+                c1, c2 = st.columns([1, 1])
+                c1.image(img, use_container_width=True)
+                with c2:
+                    st.error("**This does not look like a cassava leaf.**")
+                    st.write("CassavaScan only recognises cassava leaves, so no diagnosis is given. "
+                             "Upload a close, well-lit photo of a single cassava leaf.")
+                    st.caption(f"Out-of-distribution score {s:.2f} (cassava photos score below "
+                               f"{det['threshold']:.2f}). The photo is compared with 5,000 training leaves "
+                               "using EfficientNet-B0 features; see the About page.")
+                st.stop()
         if choice.startswith("Fine-tuned"):
             x = tf_cnn(img).unsqueeze(0)
             with torch.no_grad():
                 prob = ft(x).softmax(1)[0].numpy()
         else:
-            with torch.no_grad():
-                f = load_backbone()(tf_feat(img).unsqueeze(0)).numpy()
             prob = clf_bundle["model"].predict_proba(f)[0]
         k = int(prob.argmax())
         left, right = st.columns([1, 1])
@@ -353,6 +380,6 @@ on the same split for comparison.
 **Limitations**
 - Photos come from **Uganda**; performance on Rwandan fields, varieties and phones must be validated locally.
 - Strong class imbalance (CMD = 61.5%) and known **label noise** limit accuracy on minority classes.
-- The model has no "not a cassava leaf" class, so it will still output a disease for unrelated photos.
+- Photos that are not cassava leaves are caught by an out-of-distribution check (deep k-nearest-neighbour distance to 5,000 training leaves): it accepted 98.9% of cassava test photos and rejected all 42 non-cassava test photos. Leaves of other plants may still pass, and some unusual cassava photos may be rejected.
 - Predictions are screening suggestions; suspected cases should be confirmed by an agronomist (e.g. RAB extension staff).
 """)

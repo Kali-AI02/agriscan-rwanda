@@ -1,0 +1,4 @@
+Image set,Images,Accepted as cassava
+Cassava train (calibration),3000,99.0
+Cassava test (held out),4280,98.9
+Non-cassava photos,42,0.0
