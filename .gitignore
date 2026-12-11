@@ -13,3 +13,4 @@ presentation/*.png
 kaggle.json
 ~$*
 outputs/*.txt
+submission/
