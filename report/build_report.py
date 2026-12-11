@@ -53,6 +53,7 @@ bpc = perclass[perclass["Model"] == best["Model"]].set_index("Class")
 cvs = cvf.groupby("Model")["Macro-F1"].agg(["mean", "std"])
 N_TEST = int(split.iloc[-1]["Test"])
 N_TRAIN = int(split.iloc[-1]["Train"])
+N_CMD = int(split.set_index("Class").loc["CMD", "Test"])
 colour_best = test[test.Features.str.startswith("Colour")]["Test macro-F1"].max()
 tix = test.set_index("Model")
 
@@ -609,10 +610,6 @@ def build(labels):
     ] + ([f"The input check accepts {OOD_TEST:.1f}% of genuine cassava photos"
           + (f" and rejected all {OOD_N} non-cassava photos we tested." if OOD_N and OOD_REJ == 100 else ".")]
          if ood is not None else []))
-    table(key, "tab:key", "Key results on the held-out test set.", fmt={k: "{:.3f}" for k in key.columns[1:]},
-          widths=[6, 3, 3, 3], bold_row=0)
-    figure("13_best_confusion_matrix.png", "fig:bestcm", f"Confusion matrix of our final model ({best['Model']}) on "
-           "the test set (image counts).", width=10.5)
     P("**Interpretation in the Rwandan context.** The selected model correctly identifies "
       f"{pct(bpc.loc['CMD', 'Recall'])} of CMD-infected leaves, the most common disease, with high precision. For "
       "Rwandan extension services this makes it useful as a first screening step: a farmer or extension worker can "
@@ -672,23 +669,59 @@ def build(labels):
         figure(shot, "fig:app", "The CassavaScan web application (Model comparison page).", width=15.5)
 
     # ================================================================== 7
-    H("7. Conclusions")
-    P("We turned cassava leaf disease diagnosis into a five-class image classification problem and built a complete, "
-      "validated machine-learning pipeline around it. Our main conclusions are:")
-    bullets([
-        "**Deep features are essential.** Colour statistics overlap too much between diseases; features transferred "
-        f"from EfficientNet-B0 raised macro-F1 from {f3(colour_best)} to {f3(best['Test macro-F1'])}.",
-        "**Macro-F1 is the right yardstick.** With 61.5% CMD images, accuracy rewarded models that ignore the rare "
-        "diseases; macro-F1 exposed them.",
-        "**The result is credible.** Three different classifiers converged on the same performance, and cross-validation "
-        "agreed closely with the untouched test set.",
-        "**The tool is for screening, not diagnosis.** CMD is detected reliably, but CBB and CBSD are still missed too "
-        "often, so CassavaScan should flag plants for an expert and never declare a plant healthy.",
-    ])
-    P(("We met all six objectives set in Section 1.3. " if cnn else "We met all five objectives set in Section 1.3. ")
-      + f"The public web application ({APP_URL}) makes the model available to extension workers today, and it refuses "
-      "photos that are not cassava leaves. With photos from Rwandan farms and validation by RAB experts, CassavaScan "
-      "could help detect diseased plants earlier and slow the spread of CMD and CBSD through planting material.")
+    R.page_break()
+    H("7. Final Report")
+    P("This section summarises the whole project in a self-contained form; details are in Sections 1 to 6.",
+      italic=True)
+    P("**Title:** CassavaScan - Detecting cassava leaf diseases from smartphone photos with machine learning.")
+
+    H("7.1 Introduction and Background", 2)
+    P("Cassava feeds millions of Rwandan households, but two viral diseases, CMD and CBSD, cut yields sharply: "
+      "Rwandan farmers estimate that 36% of their cassava is lost to pests and diseases, and CBSD was found in all 13 "
+      "districts surveyed in 2019 [1], [2]. The viruses spread mainly through infected stem cuttings, so spotting sick "
+      "plants early matters, yet there are too few experts to inspect every farm. We asked whether an ordinary "
+      "smartphone photo, analysed by machine learning, could fill part of that gap.")
+
+    H("7.2 Research Gaps and Objectives", 2)
+    P("Earlier work on cassava images mostly reported accuracy alone, relied on large GPU-trained networks and rarely "
+      "produced a tool that farmers or extension staff could actually use. We therefore aimed to build a lighter, "
+      "honestly evaluated classifier from course methods and to put it online. Our objectives (Section 1.3) covered "
+      "data quality, feature engineering, model tuning, a measurable performance target and deployment; all of them "
+      "were achieved.")
+
+    H("7.3 Methodology (EDA and ML Approaches)", 2)
+    P("We used 21,397 expert-labelled leaf photos from Kaggle (five classes, 61.5% CMD). EDA found no missing labels, "
+      "corrupt files or duplicates, a 12:1 class imbalance, and strongly overlapping colour statistics between "
+      "classes. We described each photo with 54 colour features and 1,280 deep features from a pretrained "
+      "EfficientNet-B0, split the data 80/20 with stratification, and tuned logistic regression, KNN, SVM, random "
+      "forest and XGBoost by grid search with 5-fold cross-validation, using class weights and macro-F1 as the "
+      f"selection metric. The chosen model was tested once on {N_TEST:,} unseen photos, checked inside the web app, "
+      "and protected by a check that rejects photos which are not cassava leaves.")
+
+    H("7.4 Key Findings with Visualizations", 2)
+    table(key, "tab:key", "Key results on the held-out test set.", fmt={k: "{:.3f}" for k in key.columns[1:]},
+          widths=[6, 3, 3, 3], bold_row=0)
+    P(f"{ref('tab:key')} shows that deep features matter most: the best colour-only model reaches a macro-F1 of "
+      f"{f3(colour_best)}, while the three best deep-feature models tie at about {f3(best['Test macro-F1'])}, four "
+      f"times the majority baseline ({base_f1:.3f}). Our final model, {best['Model']}, combines {pct(best['Test accuracy'])} "
+      f"accuracy with a macro ROC-AUC of {f3(best['Test ROC-AUC (macro OvR)'])}, and its cross-validation and test "
+      "scores agree closely.")
+    figure("13_best_confusion_matrix.png", "fig:bestcm", f"Confusion matrix of our final model ({best['Model']}) on "
+           "the test set (image counts).", width=10.5)
+    P(f"The confusion matrix ({ref('fig:bestcm')}) shows where the model succeeds and fails: "
+      f"{int(round(bpc.loc['CMD', 'Recall'] * N_CMD)):,} of {N_CMD:,} CMD leaves are recognised, but CBB and CBSD leaves are "
+      "often mistaken for each other or for healthy leaves. The input check accepted "
+      + (f"{OOD_TEST:.1f}% of real cassava photos and rejected all {OOD_N} unrelated photos we tried."
+         if ood is not None and OOD_N and OOD_REJ == 100 else "almost all real cassava photos."))
+
+    H("7.5 Conclusions", 2)
+    P("Classical machine-learning methods, combined with transfer learning, can produce a useful and honestly "
+      "evaluated cassava disease screening tool. Deep features are essential, macro-F1 is the right yardstick for "
+      "imbalanced data, and the agreement of three different classifiers makes the result credible. Because CBB and "
+      "CBSD are still missed too often, CassavaScan should flag plants for an expert rather than declare them "
+      f"healthy. The public app ({APP_URL}) already makes the model available to extension workers; with photos from "
+      "Rwandan farms and validation by RAB experts, it could help detect diseased plants earlier and slow the spread "
+      "of CMD and CBSD through planting material.")
 
     # ================================================================== references
     H("References")
