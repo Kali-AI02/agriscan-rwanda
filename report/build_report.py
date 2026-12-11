@@ -288,12 +288,17 @@ def build(labels):
       "used on real phone images in the field, underlining the need for honest evaluation [7]. The Makerere University "
       "AI Lab released a large labelled dataset of Ugandan cassava photos through Kaggle [8], [9], on which deep "
       "learning models have reported accuracies of about 88-91% [10], [11].")
-    P("**Research gaps.** (i) Many studies report only overall accuracy, which is misleading here: a model that always "
-      "predicts CMD is already 61.5% accurate while detecting no other disease, so class-balanced metrics are needed "
-      "[12]. (ii) Most published results fine-tune large networks on GPUs; there is little systematic comparison of the "
-      "lighter classical algorithms taught in this course applied to transferred deep features. (iii) Few works package "
-      "the model in a tool a Rwandan extension worker could use, with clear statements of its limits, including what "
-      "happens when the photo is not a cassava leaf at all.")
+    P("From the literature, we identified three gaps that this project addresses:")
+    bullets([
+        "**Accuracy-only evaluation.** Many studies report only overall accuracy. On this dataset that is misleading: "
+        "a model that always predicts CMD is already 61.5% accurate but detects no other disease, so class-balanced "
+        "metrics are needed [12].",
+        "**Little work on lighter models.** Most published results fine-tune large networks on GPUs. Few compare the "
+        "lighter classical algorithms taught in this course on transferred deep features, although these are cheaper "
+        "to train and easier to maintain.",
+        "**Few usable and honest tools.** Few works package the model in a tool that a Rwandan extension worker could "
+        "use, with clear statements of its limits, including what happens when a photo is not a cassava leaf at all.",
+    ])
 
     H("1.2 Problem Statement", 2)
     P("**Real-world problem:** smallholder farmers and extension staff in Rwanda cannot quickly and reliably tell which "
@@ -303,33 +308,36 @@ def build(labels):
       "belongs to: Cassava Bacterial Blight (CBB), Cassava Brown Streak Disease (CBSD), Cassava Green Mottle (CGM), "
       "Cassava Mosaic Disease (CMD) or Healthy. This is a **supervised multi-class classification** problem with an "
       "imbalanced target. The input is an RGB image (800 x 600 pixels), transformed into a numeric feature vector; the "
-      "output is a probability for each class. Because every disease matters to farmers, success is measured mainly by "
+      "output is a probability for each class. Because every disease matters to farmers, we measure success mainly by "
       "the **macro-averaged F1 score**, which weighs all five classes equally.")
 
     H("1.3 Objectives", 2)
+    P("Our aim is to build and honestly evaluate a machine-learning tool that recognises cassava leaf diseases from "
+      "a smartphone photo. Specifically, we set out to:")
     objs = [
-        "**O1.** Describe the dataset and check its quality (missing labels, corrupt files, duplicates, image sizes, "
-        "class balance) through exploratory data analysis.",
-        "**O2.** Engineer two feature representations (hand-crafted colour features and EfficientNet-B0 deep features) "
-        "and quantify the gain from deep features.",
-        "**O3.** Train and tune at least five classical ML algorithms with 5-fold stratified cross-validation, "
-        "selecting hyper-parameters by macro-F1.",
-        f"**O4.** Beat the majority-class baseline (macro-F1 {base_f1:.2f}, accuracy 61.5%) by a wide margin and reach "
-        "a macro ROC-AUC of at least 0.90 on the untouched test set.",
+        "**Check the data:** describe the 21,397-image dataset and verify its quality (missing labels, corrupt files, "
+        "duplicates, image sizes and class balance).",
+        "**Engineer features:** build colour features and EfficientNet-B0 deep features, and measure how much the deep "
+        "features improve macro-F1.",
+        "**Train and tune models:** compare at least five classical algorithms, tuning their hyper-parameters with "
+        "5-fold stratified cross-validation on macro-F1.",
+        f"**Reach a clear performance target:** beat the majority-class baseline (macro-F1 {base_f1:.2f}, accuracy "
+        "61.5%) by a wide margin and reach a macro ROC-AUC of at least 0.90 on the untouched test set.",
     ]
     if cnn:
-        objs.append("**O5.** Compare the best classical model with an end-to-end fine-tuned CNN on the same test images.")
-    objs.append(f"**O{len(objs) + 1}.** Deploy the final model in a public web application that diagnoses a leaf "
-                "photo and refuses photos that are not cassava leaves.")
-    bullets(objs)
+        objs.append("**Compare with deep learning:** fine-tune EfficientNet-B0 end-to-end and compare it with the best "
+                    "classical model on the same test images.")
+    objs.append("**Deploy a usable tool:** publish a web application that diagnoses a leaf photo and refuses photos "
+                "that are not cassava leaves.")
+    bullets(objs, style="List Number")
 
     # ================================================================== 2
     H("2. Machine Learning Methodology")
     H("2.1 Get and Describe Data", 2)
     P("The data come from the Kaggle competition **Cassava Leaf Disease Classification** [8], organised by the "
       "Makerere University AI Lab. The photos were taken by farmers with ordinary smartphones in Ugandan cassava fields "
-      "and labelled by experts from Uganda's National Crops Resources Research Institute (NaCRRI) [8], [9]. Only the "
-      "labelled training set was used, because the competition's hidden test images have no public labels. "
+      "and labelled by experts from Uganda's National Crops Resources Research Institute (NaCRRI) [8], [9]. We used "
+      "only the labelled training set, because the competition's hidden test images have no public labels. "
       f"{ref('tab:summary')} summarises the dataset and {ref('tab:classes')} gives the number of images per class.")
     summ = pd.read_csv(TAB / "dataset_summary.csv")
     summ.loc[summ["Characteristic"] == "Image resolution", "Value"] = "800 x 600 pixels (all images)"
@@ -352,7 +360,7 @@ def build(labels):
       "range tests whether the classes are linearly separable, locally clustered or need non-linear interactions. All "
       "models output class probabilities, which the web app needs to show confidence. The specific models and settings "
       "are given in Section 4.1.")
-    P("**Metrics.** Because the classes are imbalanced, accuracy alone is misleading, so the following were used:")
+    P("**Metrics.** Because the classes are imbalanced, accuracy alone is misleading, so we report the following:")
     bullets([
         "**Macro-F1 (main metric):** the average of the per-class F1 scores, so CBB counts as much as CMD.",
         "**Balanced accuracy:** the average recall over the five classes.",
@@ -367,18 +375,18 @@ def build(labels):
     H("3.1 Clean Data", 2)
     bullets([
         "**Missing values:** none. Every image has a label and every label refers to an existing image.",
-        "**Corrupt files:** all 21,397 JPEG files were opened and decoded successfully; none were removed.",
+        "**Corrupt files:** we opened and decoded all 21,397 JPEG files successfully; none had to be removed.",
         "**Duplicates:** no repeated image identifiers, and an MD5 checksum of every file found no byte-identical "
         "duplicates, so no image can leak between the training and test sets.",
         "**Image size:** every image is 800 x 600 pixels, so no cropping was needed. For feature extraction, images "
         "were resized to 320 x 240 (aspect ratio kept) and normalised with the ImageNet channel means and standard "
         "deviations.",
         f"**Outliers:** box plots of brightness, saturation and greenness ({ref('fig:box')}) show some very dark or "
-        "over-exposed photos. These were **kept**, because farmers' real photos will include them and removing them "
+        "over-exposed photos. We **kept** them, because farmers' real photos will include them and removing them "
         "would make the evaluation optimistic.",
         f"**Label noise:** visual inspection of samples ({ref('fig:samples')}) shows some ambiguous images, for "
-        "example several leaves or soil in the frame. This is a known property of the dataset; it was not corrected "
-        "by hand but is discussed as a limitation.",
+        "example several leaves or soil in the frame. This is a known property of the dataset; we did not correct it "
+        "by hand but discuss it as a limitation.",
     ])
     figure("02_sample_images.png", "fig:samples", "Four random example images from each class.", width=14)
     figure("03_colour_boxplots.png", "fig:box", "Colour characteristics per class: greenness, brightness and "
@@ -393,7 +401,7 @@ def build(labels):
       "alone will not separate the diseases; the models in Section 4 confirm this.")
 
     H("3.2 Choose Features", 2)
-    P("Two feature representations were engineered:")
+    P("We engineered two feature representations:")
     bullets([
         "**Colour features (54):** 16-bin histograms of hue, saturation and brightness (48 values) plus the mean and "
         "standard deviation of the red, green and blue channels (6 values). These features are easy to interpret.",
@@ -428,7 +436,7 @@ def build(labels):
       "left. The classes are only partly separable, which sets realistic expectations for the classifiers.")
 
     H("3.3 Train/Test Split", 2)
-    P(f"A **stratified 80/20 split** (random seed 42) was used: {N_TRAIN:,} images for training and {N_TEST:,} for "
+    P(f"We used a **stratified 80/20 split** (random seed 42): {N_TRAIN:,} images for training and {N_TEST:,} for "
       f"testing. Stratification keeps the class proportions identical in both sets ({ref('tab:split')}), which matters "
       "for the rare CBB class. The test set was locked away and used only once, after all modelling decisions were "
       "made. All tuning used 5-fold stratified cross-validation inside the training set.")
@@ -460,7 +468,7 @@ def build(labels):
          "(Section 4.4)." if cnn else ""))
 
     H("4.2 Train ML Models and Choose Hyper-parameters", 2)
-    P("Hyper-parameters were chosen by exhaustive grid search with 5-fold stratified cross-validation on the training "
+    P("We chose hyper-parameters by exhaustive grid search with 5-fold stratified cross-validation on the training "
       "set, selecting the combination with the highest mean macro-F1. Scaling and PCA were placed inside a pipeline so "
       f"they were refitted on each training fold only. {ref('tab:tuning')} gives the values searched and the values "
       "selected for every model.")
@@ -515,8 +523,8 @@ def build(labels):
       "deviation across CV folds (about 0.012). They behave differently, however: the SVM has the highest accuracy "
       f"({pct(tix.loc['CNN + SVM (RBF)', 'Test accuracy'])}) because it favours CMD, while logistic regression has the "
       f"highest balanced accuracy ({f3(tix.loc['CNN + Logistic Regression', 'Test balanced accuracy'])}) and the best "
-      "recall on the rare diseases. Following the rule fixed in advance (highest CV macro-F1), "
-      f"**{best['Model']}** was selected as the final model.")
+      "recall on the rare diseases. Following the rule we fixed in advance (highest CV macro-F1), "
+      f"we selected **{best['Model']}** as the final model.")
     P("**Random forest and KNN collapse towards CMD.** Their accuracy (about 71%) looks acceptable, but their "
       f"macro-F1 is below 0.49 because they label most minority images as CMD ({ref('fig:cms')}). This shows clearly "
       "why accuracy alone would have been a misleading metric.")
@@ -540,7 +548,7 @@ def build(labels):
     figure("15_per_class_f1.png", "fig:pcf1", "Per-class F1 score of every model on the test set.", width=13)
 
     H("4.4 Test, Verify, and Validate", 2)
-    P("Four checks were used to confirm that the results are trustworthy and not over-fitted:")
+    P("We used four checks to confirm that the results are trustworthy and not over-fitted:")
     bullets([
         f"**Cross-validation stability.** The selected model's macro-F1 varied little across the five folds "
         f"({cvs.loc[best['Model'], 'mean']:.3f} ± {cvs.loc[best['Model'], 'std']:.3f}, {ref('fig:cv')}).",
@@ -556,11 +564,11 @@ def build(labels):
            "hyper-parameters).", width=14)
     if ood is not None:
         P("**Validating the input: is it a cassava leaf?** The classifier always outputs one of the five classes, even "
-          "for a photo of a person. To make the deployed tool safe, a deep k-nearest-neighbour out-of-distribution "
-          f"detector [{OOD_REF}] was added. Each photo's EfficientNet features are compared, by cosine distance, with 5,000 "
+          "for a photo of a person. To make the deployed tool safe, we added a deep k-nearest-neighbour out-of-distribution "
+          f"detector [{OOD_REF}]. Each photo's EfficientNet features are compared, by cosine distance, with 5,000 "
           "training leaves; if the distance to the 10th nearest leaf is larger than the 99th percentile observed for "
-          "3,000 other training leaves, the photo is rejected and no diagnosis is given. A first attempt with a "
-          "Mahalanobis-distance detector was discarded because it accepted 60% of non-cassava photos.")
+          "3,000 other training leaves, the photo is rejected and no diagnosis is given. We first tried a "
+          "Mahalanobis-distance detector but discarded it because it accepted 60% of non-cassava photos.")
         o = ood.copy()
         o["Accepted as cassava"] = o["Accepted as cassava"].map(lambda v: f"{v:.1f}%")
         o["Image set"] = o["Image set"].replace({"Non-cassava photos": "Non-cassava photos (landscapes, objects, a "
@@ -584,15 +592,27 @@ def build(labels):
     H("5. Communicate Findings")
     H("5.1 Present, Interpret, and Discuss Results", 2)
     P("**Key findings.**", after=2)
+    key = res[res["Model"].isin(list(top3["Model"]) + ["Colour + Random Forest", "Baseline: always predict CMD",
+                                                      "Fine-tuned EfficientNet-B0"])]
+    key = key[["Model", "Test accuracy", "Test macro-F1", "Test ROC-AUC (macro OvR)"]].copy()
+    key.columns = ["Model", "Accuracy", "Macro-F1", "ROC-AUC"]
     bullets([
         f"Colour features alone are weak (best macro-F1 {f3(colour_best)}); transfer-learned deep features raise it to "
-        f"{f3(best['Test macro-F1'])}.",
-        f"{best['Model']} was selected (accuracy {pct(best['Test accuracy'])}, macro ROC-AUC "
-        f"{f3(best['Test ROC-AUC (macro OvR)'])}); SVM and logistic regression are statistically tied with it.",
+        f"{f3(best['Test macro-F1'])}, far above the majority baseline ({base_f1:.3f}) ({ref('tab:key')}).",
+        f"Our final model, {best['Model']}, reached {pct(best['Test accuracy'])} accuracy and a macro ROC-AUC of "
+        f"{f3(best['Test ROC-AUC (macro OvR)'])}; SVM and logistic regression are statistically tied with it. Its CV "
+        f"and test macro-F1 differ by only {abs(best['CV macro-F1'] - best['Test macro-F1']):.3f}, so it generalises.",
         "Accuracy is misleading on this data: random forest and KNN reach 71% accuracy while largely ignoring the "
         "minority diseases.",
-        f"CMD is recognised reliably (recall {pct(bpc.loc['CMD', 'Recall'])}); CBB and CBSD remain the hardest classes.",
-    ])
+        f"CMD is recognised reliably (recall {pct(bpc.loc['CMD', 'Recall'])}); CBB and CBSD remain the hardest and most "
+        f"often confused classes ({ref('fig:bestcm')}).",
+    ] + ([f"The input check accepts {OOD_TEST:.1f}% of genuine cassava photos"
+          + (f" and rejected all {OOD_N} non-cassava photos we tested." if OOD_N and OOD_REJ == 100 else ".")]
+         if ood is not None else []))
+    table(key, "tab:key", "Key results on the held-out test set.", fmt={k: "{:.3f}" for k in key.columns[1:]},
+          widths=[6, 3, 3, 3], bold_row=0)
+    figure("13_best_confusion_matrix.png", "fig:bestcm", f"Confusion matrix of our final model ({best['Model']}) on "
+           "the test set (image counts).", width=10.5)
     P("**Interpretation in the Rwandan context.** The selected model correctly identifies "
       f"{pct(bpc.loc['CMD', 'Recall'])} of CMD-infected leaves, the most common disease, with high precision. For "
       "Rwandan extension services this makes it useful as a first screening step: a farmer or extension worker can "
@@ -628,7 +648,7 @@ def build(labels):
 
     # ================================================================== 6
     H("6. Bonus Task: Web Application (CassavaScan)")
-    P("The findings were deployed as **CassavaScan**, a public web application built with Streamlit and Plotly and "
+    P("We deployed our findings as **CassavaScan**, a public web application built with Streamlit and Plotly and "
       "hosted on Streamlit Community Cloud. It needs no installation or GPU and works in a phone or computer browser.")
     P(f"**Live application:** {APP_URL}", after=2)
     P(f"**Source code:** {REPO_URL}")
@@ -652,61 +672,23 @@ def build(labels):
         figure(shot, "fig:app", "The CassavaScan web application (Model comparison page).", width=15.5)
 
     # ================================================================== 7
-    R.page_break()
-    H("7. Final Report")
-    P("This section is a concise, self-contained summary of the whole project.", italic=True)
-    P("**Title:** CassavaScan - Detecting cassava leaf diseases from smartphone photos with machine learning.")
-    H("7.1 Introduction and Background", 2)
-    P("Cassava is Rwanda's third most consumed staple, but CMD and CBSD cause heavy losses: Rwandan farmers estimate "
-      "36% of cassava is lost to pests and diseases, and CBSD was found in all 13 districts surveyed in 2019 [1], [2]. "
-      "Because the viruses spread through infected cuttings, recognising sick plants early is essential, yet expert "
-      "diagnosis is scarce in rural areas. This project uses machine learning to recognise cassava diseases from an "
-      "ordinary smartphone photo.")
-    H("7.2 Research Gaps and Objectives", 2)
-    P("Existing work often reports only accuracy, which hides poor detection of rare diseases; relies on heavy "
-      "GPU-trained networks; and rarely delivers a usable, honestly evaluated tool. The objectives were to: check the "
-      "quality of a large public dataset (O1); compare colour and deep features (O2); tune at least five classical "
-      "algorithms with cross-validation (O3); clearly beat the majority baseline with a macro ROC-AUC of at least 0.90 "
-      + ("(O4); compare with a fine-tuned CNN (O5); and deploy a web application (O6)." if cnn else
-         "(O4); and deploy a public web application that refuses non-cassava photos (O5)."))
-    H("7.3 Methodology (EDA and ML Approaches)", 2)
-    P(f"The Kaggle Cassava Leaf Disease dataset (21,397 expert-labelled photos from Ugandan farms, five classes, 61.5% "
-      "CMD) had no missing labels, corrupt files or duplicates. EDA showed that colour statistics overlap strongly "
-      "between classes. Each photo was converted into 54 colour features and 1,280 deep features from a frozen, "
-      "ImageNet-pretrained EfficientNet-B0. After a stratified 80/20 split, logistic regression, KNN, SVM, random "
-      "forest and XGBoost were tuned by grid search with 5-fold stratified cross-validation, using class weights and "
-      "PCA inside the pipelines, and selected by macro-F1. The chosen model was evaluated once on the "
-      f"{N_TEST:,}-image test set, verified in the deployed app, and protected by an out-of-distribution check.")
-    H("7.4 Key Findings with Visualizations", 2)
-    key = res[res["Model"].isin(list(top3["Model"]) + ["Colour + Random Forest", "Baseline: always predict CMD",
-                                                      "Fine-tuned EfficientNet-B0"])]
-    key = key[["Model", "Test accuracy", "Test macro-F1", "Test ROC-AUC (macro OvR)"]].copy()
-    key.columns = ["Model", "Accuracy", "Macro-F1", "ROC-AUC"]
-    table(key, "tab:key", "Key results on the held-out test set.", fmt={k: "{:.3f}" for k in key.columns[1:]},
-          widths=[6, 3, 3, 3], bold_row=0)
-    figure("13_best_confusion_matrix.png", "fig:bestcm", f"Confusion matrix of the final model ({best['Model']}) on "
-           "the test set.", width=10.5)
+    H("7. Conclusions")
+    P("We turned cassava leaf disease diagnosis into a five-class image classification problem and built a complete, "
+      "validated machine-learning pipeline around it. Our main conclusions are:")
     bullets([
-        f"Deep features raised the best macro-F1 from {f3(colour_best)} (colour) to {f3(best['Test macro-F1'])}, far "
-        f"above the majority baseline ({base_f1:.3f}) ({ref('tab:key')}).",
-        f"The final model reached {pct(best['Test accuracy'])} accuracy and a macro ROC-AUC of "
-        f"{f3(best['Test ROC-AUC (macro OvR)'])}; its CV and test macro-F1 differ by only "
-        f"{abs(best['CV macro-F1'] - best['Test macro-F1']):.3f}, so it generalises.",
-        f"CMD is detected in {pct(bpc.loc['CMD', 'Recall'])} of cases; CBB and CBSD are the most often confused classes "
-        f"({ref('fig:bestcm')}).",
-    ] + ([f"The input check accepts {OOD_TEST:.1f}% of cassava test photos"
-          + (f" and rejected all {OOD_N} non-cassava photos tested." if OOD_N and OOD_REJ == 100 else ".")]
-         if ood is not None else []))
-    H("7.5 Conclusions", 2)
-    P("Course-level machine-learning methods, combined with transfer learning, produce a useful and honestly evaluated "
-      "cassava disease screening tool. Deep features are essential, macro-F1 is the right yardstick for this "
-      "imbalanced problem, and three different classifiers converge on the same performance, which makes the result "
-      "credible. CMD is screened reliably, while CBB and CBSD need more data or threshold tuning, so CassavaScan should "
-      "flag plants for an expert rather than declare them healthy. "
-      + ("All six objectives were met. " if cnn else "All five objectives were met. ")
-      + f"The public app ({APP_URL}) puts the model in the hands of extension workers today; with local Rwandan photos "
-      "and expert validation it could help detect diseased plants earlier and slow the spread of CMD and CBSD through "
-      "planting material.")
+        "**Deep features are essential.** Colour statistics overlap too much between diseases; features transferred "
+        f"from EfficientNet-B0 raised macro-F1 from {f3(colour_best)} to {f3(best['Test macro-F1'])}.",
+        "**Macro-F1 is the right yardstick.** With 61.5% CMD images, accuracy rewarded models that ignore the rare "
+        "diseases; macro-F1 exposed them.",
+        "**The result is credible.** Three different classifiers converged on the same performance, and cross-validation "
+        "agreed closely with the untouched test set.",
+        "**The tool is for screening, not diagnosis.** CMD is detected reliably, but CBB and CBSD are still missed too "
+        "often, so CassavaScan should flag plants for an expert and never declare a plant healthy.",
+    ])
+    P(("We met all six objectives set in Section 1.3. " if cnn else "We met all five objectives set in Section 1.3. ")
+      + f"The public web application ({APP_URL}) makes the model available to extension workers today, and it refuses "
+      "photos that are not cassava leaves. With photos from Rwandan farms and validation by RAB experts, CassavaScan "
+      "could help detect diseased plants earlier and slow the spread of CMD and CBSD through planting material.")
 
     # ================================================================== references
     H("References")
